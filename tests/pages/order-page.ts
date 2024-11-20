@@ -1,12 +1,21 @@
 import { Locator, Page } from '@playwright/test'
+import { BasePage } from './base-page'
+import { OrderNotFoundPage } from './orderNotFound.page'
 
-export class OrderPage {
-  readonly page: Page
+export class OrderPage extends BasePage {
   readonly statusButton: Locator
-  // add more locators here
-
+  readonly searchOrderInput: Locator
+  readonly searchOrderSubmitButton: Locator
   constructor(page: Page) {
-    this.page = page
+    super(page)
     this.statusButton = page.getByTestId('openStatusPopup-button')
+    this.searchOrderInput = page.getByTestId('searchOrder-input')
+    this.searchOrderSubmitButton = page.getByTestId('searchOrder-submitButton')
+  }
+  async fillOrderIdAndSearch(orderId: string) {
+    await this.statusButton.click()
+    await this.fillElement(this.searchOrderInput, orderId)
+    await this.clickElement(this.searchOrderSubmitButton)
+    return new OrderNotFoundPage(this.page)
   }
 }
